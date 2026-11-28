@@ -1,19 +1,24 @@
-from amino_acid_features import gravy
+from src.amino_acid_features import gravy
 from collections import Counter
 
+# --------------------------------------------------------------------------------------------------
+# Подсчёт GRAVY для каждого окна последовательности
 def window_gravy(seq, window=20):
     values = []
-    for i in range(0, max(1, len(seq) + window - 1)):
+    for i in range(0, max(1, len(seq) - window + 1)):
         values.append(gravy(seq[i:i + window]))
         
     return values
-        
+
+# --------------------------------------------------------------------------------------------------
+# Максимальное значение GRAVY из всех окон последовательности      
 def max_window_gravy(seq, window=20):
     values = window_gravy(seq, window)
     
     return max(values) if values else 0
 
-
+# --------------------------------------------------------------------------------------------------
+# Подсчёт GRAVY выше порога 
 def count_hydrophobic_windows(seq, window=20, threshold=1.0):
     values = window_gravy(seq, window)
     
@@ -24,6 +29,8 @@ def count_hydrophobic_windows(seq, window=20, threshold=1.0):
         
     return cnt
 
+# --------------------------------------------------------------------------------------------------
+# Поиск самой длинной подряд идущей серии гидрофобных аминокислот (A, V, I, L, M, F, W, Y, C)
 def max_hydrophobic_run(seq, hydrophobic="AVILMFWYC"):
     cnt_aa = 0
     lst_run = []
@@ -39,6 +46,8 @@ def max_hydrophobic_run(seq, hydrophobic="AVILMFWYC"):
     
     return max(lst_run)
 
+# --------------------------------------------------------------------------------------------------
+# Подсчёт доли аминокислот из заданной группы в последовательности
 def group_fraction(seq, letters):
     if len(seq) == 0:
         return 0
@@ -47,6 +56,8 @@ def group_fraction(seq, letters):
     
     return sum(counts[a] for a in letters) / len(seq)
 
+# --------------------------------------------------------------------------------------------------
+# Подсчёт стандартного набора признаков для любого куска последовательности
 def segment_features(seq, prefix):
     hydrophobic = "AVILMFWYC"
     charged_pos = "KR"
@@ -59,8 +70,7 @@ def segment_features(seq, prefix):
         f"{prefix}_hydrophobic_frac": group_fraction(seq, hydrophobic),
         f"{prefix}_KR_frac": group_fraction(seq, charged_pos),
         f"{prefix}_DE_frac": group_fraction(seq, charged_neg),
-        f"{prefix}_KR_minus_DE": (group_fraction(seq, charged_pos) -
-                                   group_fraction(seq, charged_neg)),
+        f"{prefix}_KR_minus_DE": (group_fraction(seq, charged_pos) - group_fraction(seq, charged_neg)),
         f"{prefix}_C_frac": counts.get("C", 0) / total,
         f"{prefix}_P_frac": counts.get("P", 0) / total,
         f"{prefix}_R_frac": counts.get("R", 0) / total,
