@@ -1,5 +1,6 @@
 from src.amino_acid_features import gravy
 from collections import Counter
+import re
 
 # --------------------------------------------------------------------------------------------------
 # Подсчёт GRAVY для каждого окна последовательности
@@ -75,4 +76,21 @@ def segment_features(seq, prefix):
         f"{prefix}_P_frac": counts.get("P", 0) / total,
         f"{prefix}_R_frac": counts.get("R", 0) / total,
         f"{prefix}_K_frac": counts.get("K", 0) / total,
+    }
+    
+def nls_like_features(seq, window=10):
+    kr = [1 if a in "KR" else 0 for a in seq]
+    best = max(sum(kr[i:i + window]) for i in range(max(1, len(seq) - window + 1)))
+    return {
+        "max_KR_in_window10": best,
+        "has_monopartite_like": int(bool(re.search(r"K[KR].[KR]", seq))),
+        "has_four_basic": int(bool(re.search(r"[KR]{4}", seq))),
+    }
+
+def er_retention_features(seq):
+    tail4, tail5 = seq[-4:], seq[-5:]
+    return {
+        "has_KDEL_HDEL": int(tail4 in {"KDEL", "HDEL"}),
+        "has_KKXX": int(bool(re.match(r"^.KK..$", tail5)) or bool(re.match(r"^K.K..$", tail5))),
+        "has_RR_nterm": int(bool(re.match(r"^.{0,5}RR", seq[:10]))),
     }
