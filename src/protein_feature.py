@@ -1,6 +1,7 @@
 from src.amino_acid_features import gravy
 from collections import Counter
 import re
+import numpy as np 
 
 # --------------------------------------------------------------------------------------------------
 # Подсчёт GRAVY для каждого окна последовательности
@@ -81,6 +82,7 @@ def segment_features(seq, prefix):
 def nls_like_features(seq, window=10):
     kr = [1 if a in "KR" else 0 for a in seq]
     best = max(sum(kr[i:i + window]) for i in range(max(1, len(seq) - window + 1)))
+    
     return {
         "max_KR_in_window10": best,
         "has_monopartite_like": int(bool(re.search(r"K[KR].[KR]", seq))),
@@ -89,8 +91,36 @@ def nls_like_features(seq, window=10):
 
 def er_retention_features(seq):
     tail4, tail5 = seq[-4:], seq[-5:]
+    
     return {
         "has_KDEL_HDEL": int(tail4 in {"KDEL", "HDEL"}),
         "has_KKXX": int(bool(re.match(r"^.KK..$", tail5)) or bool(re.match(r"^K.K..$", tail5))),
         "has_RR_nterm": int(bool(re.match(r"^.{0,5}RR", seq[:10]))),
+    }
+    
+def tm_like_features(seq, window=19, threshold=1.6):
+    scores = np.array([gravy(seq[i:i + window]) for i in range(max(1, len(seq) - window + 1))])
+    above = scores > threshold
+    n_segments = int(above[0]) + int(np.sum(above[1:] & ~above[:-1]))
+    
+    return {
+        "max_gravy_w19": scores.max(),
+        "n_tm_segments": n_segments,
+        "frac_windows_above_1_6": above.mean(),
+        "pos_of_max_w19_rel": scores.argmax() / max(1, len(seq)),
+        "max_gravy_w19_first40": scores[:max(1, 40 - window + 1)].max(),
+    }
+
+def signal_peptide_features(seq, head=40, h=9):
+    seg = seq[:head]
+    scores = [gravy(seg[i:i + h]) for i in range(max(1, len(seg) - h + 1))]
+    
+    i = int(np.argmax(scores))
+    before, after = seg[:i], seg[i + h:i + h + 6]
+    
+    return {
+        "sp_h_gravy": scores[i],
+        "sp_h_start": i,
+        "sp_n_KR": sum(a in "KR" for a in before),
+        "sp_c_polar_frac": sum(a in "STNQ" for a in after) / max(1, len(after)),
     }
