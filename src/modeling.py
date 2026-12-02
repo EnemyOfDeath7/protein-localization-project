@@ -1,6 +1,8 @@
 import pandas as pd 
 from sklearn.model_selection import cross_validate
 
+# --------------------------------------------------------------------------------------------------
+# Обучение модели  и подсчёт метрик  
 def evaluate_model(model, X, y, feature_cols, cv):
     scores = cross_validate(
         model,

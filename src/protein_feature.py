@@ -78,7 +78,9 @@ def segment_features(seq, prefix):
         f"{prefix}_R_frac": counts.get("R", 0) / total,
         f"{prefix}_K_frac": counts.get("K", 0) / total,
     }
-    
+
+# --------------------------------------------------------------------------------------------------
+# Подсчёт NLS-кластеров последовательности   
 def nls_like_features(seq, window=10):
     kr = [1 if a in "KR" else 0 for a in seq]
     best = max(sum(kr[i:i + window]) for i in range(max(1, len(seq) - window + 1)))
@@ -89,6 +91,8 @@ def nls_like_features(seq, window=10):
         "has_four_basic": int(bool(re.search(r"[KR]{4}", seq))),
     }
 
+# --------------------------------------------------------------------------------------------------
+# Подсчёт концевых кластеров KDEL/KKXX последовательности   
 def er_retention_features(seq):
     tail4, tail5 = seq[-4:], seq[-5:]
     
@@ -97,7 +101,9 @@ def er_retention_features(seq):
         "has_KKXX": int(bool(re.match(r"^.KK..$", tail5)) or bool(re.match(r"^K.K..$", tail5))),
         "has_RR_nterm": int(bool(re.match(r"^.{0,5}RR", seq[:10]))),
     }
-    
+
+# --------------------------------------------------------------------------------------------------
+# Подсчёт трансмембранных признаков пептида оконным сдвигом
 def tm_like_features(seq, window=19, threshold=1.6):
     scores = np.array([gravy(seq[i:i + window]) for i in range(max(1, len(seq) - window + 1))])
     above = scores > threshold
@@ -111,6 +117,8 @@ def tm_like_features(seq, window=19, threshold=1.6):
         "max_gravy_w19_first40": scores[:max(1, 40 - window + 1)].max(),
     }
 
+# --------------------------------------------------------------------------------------------------
+# Подсчёт сигнальных признаков пептида
 def signal_peptide_features(seq, head=40, h=9):
     seg = seq[:head]
     scores = [gravy(seg[i:i + h]) for i in range(max(1, len(seg) - h + 1))]

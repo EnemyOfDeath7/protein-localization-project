@@ -1,5 +1,7 @@
 import  pandas as pd 
 
+# --------------------------------------------------------------------------------------------------
+# Предобработка dataframe (downcast типов столбцов) 
 def preprocessing(df):
     for i in range(len(df.columns)):
         col = df.columns[i]
