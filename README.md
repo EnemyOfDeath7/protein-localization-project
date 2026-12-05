@@ -1,7 +1,5 @@
 # Субклеточная локализация белков: документация проекта
 
----
-
 ## 1. О проекте
 
 **Цель проекта.** Построить и оценить модель машинного обучения, которая по аминокислотной последовательности человеческого белка предсказывает его основную субклеточную локализацию среди шести классов.
@@ -176,7 +174,7 @@ protein-localization-project/
 | 1. Загрузка и первичный осмотр датасета | `01_data_download_and_inspection.ipynb` | `data/raw/uniprot_human_swissprot_raw.tsv` | Проверка корректности и валидности данных |
 | 2. Очистка датасета и парсинг меток локализаций | `02_label_preparation_and_cleaning.ipynb` | `data/raw/uniprot_human_swissprot_raw.tsv` | `features.tsv`, `feature_blocks.json` |
 | 3. EDA | `03_eda.ipynb` | `data/processed/proteins_labeled_candidates.tsv` | графики в `reports/figures`, промежуточные таблицы частот |
-| 3. Признаки | `04_feature_engineering.ipynb` | `data/processed/proteins_labeled_candidates.tsv` | `features.tsv`, `feature_blocks.json` |
+| 4. Признаки | `04_feature_engineering.ipynb` | `data/processed/proteins_labeled_candidates.tsv` | `features.tsv`, `feature_blocks.json` |
 | 5. Моделирование | `05_modeling.ipynb` | `features.tsv` + последовательности | `total_features.csv`, `best_config_*.json`, таблицы, модели `.joblib` |
 
 ---
