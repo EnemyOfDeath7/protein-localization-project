@@ -1,4 +1,48 @@
-*.log
-*.pyc
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Виртуальные окружения и секреты
 .venv/
+venv/
+env/
+ENV/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+.virtual_documents/
+profile_default/
+ipython_config.py
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Данные
+data/raw/
+*.zip
+*.gz
+*.parquet
+*.feather
+
+# Редакторы и ОС
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Прочее
+*.log
+tmp/

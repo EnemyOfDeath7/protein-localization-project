@@ -6,9 +6,14 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from src.basic_features import build_features
+import sys
 
 BASE = Path(__file__).parent
+ROOT = BASE.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.basic_features import build_features
 
 st.set_page_config(page_title="Предсказатель органоида", page_icon="🧬", layout="wide")
 
@@ -31,12 +36,12 @@ def pretty(label):
 
 @st.cache_resource
 def load_model():
-    return joblib.load(BASE / "models" / "hist_gb_final_model.joblib")
+    return joblib.load(ROOT / "models" / "best_test_model_hist_gb.joblib")
 
 
 @st.cache_data
 def load_columns():
-    cfg = json.loads((BASE / "reports" / "best_config.json").read_text(encoding="utf-8"))
+    cfg = json.loads((ROOT / "reports" / "best_config_test.json").read_text(encoding="utf-8"))
     return cfg["features"]
 
 
