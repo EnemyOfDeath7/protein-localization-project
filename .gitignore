@@ -30,6 +30,7 @@ ipython_config.py
 
 # Данные
 data/raw/
+uniprot_human_swissprot_raw.tsv
 *.zip
 *.gz
 *.parquet

@@ -6,8 +6,9 @@
 ---
 
 ## 1. О проекте
+
 **Цель проекта.** Построить и оценить модель машинного обучения, которая по аминокислотной последовательности человеческого белка предсказывает его основную субклеточную локализацию среди шести классов.
-Модель должна выдавать не только наиболее вероятный класс, но и вероятности всех классов. Результат планируется представить в виде интерактивного Streamlit-приложения.
+Модель должна выдавать не только наиболее вероятный класс, но и вероятности всех классов. Результат представлен в виде интерактивного Streamlit-приложения.
 
 **Задача.** Многоклассовая классификация белков по шести субклеточным локализациям по одной
 только аминокислотной последовательности.
@@ -20,13 +21,19 @@
 
 **Итоговые результаты (macro F1):**
 
-| Модель | CV на train (5 фолдов) | Test (509 белков) |
-|---|---|---|
-| SVC (RBF) | 0.739 ± 0.020 | 0.718 |
-| HistGradientBoosting | 0.729 ± 0.011 | 0.728 |
-| ExtraTrees | 0.720 ± 0.017 | 0.705 |
+| Модель | Набор признаков | CV на train (5 фолдов) | Test (509 белков) |
+|---|---|---|---|
+| SVC (RBF) | G (70) | 0.739 ± 0.020 | 0.718 |
+| HistGradientBoosting | G (70) | 0.729 ± 0.011 | 0.728 |
+| ExtraTrees | G (70) | 0.720 ± 0.017 | 0.705 |
+| RandomForest | F2 (61) | 0.710 ± 0.024 | не оценивалась |
+| LogisticRegression | F2 (61) | 0.669 ± 0.021 | не оценивалась |
 
-Разница между моделями по CV меньше стандартного отклонения, а на тесте различие составляет
+RandomForest и LogisticRegression использовались на ранних этапах подбора признаков. Для них приведён
+лучший результат из тех, что получены до добавления TM-подобных признаков и признаков сигнального пептида.
+**TODO:** добавить CV этих двух моделей на наборе G из `reports/tables/`.
+
+Разница между тремя лучшими моделями по CV меньше стандартного отклонения, а на тесте различие составляет
 несколько объектов, поэтому модели считаются статистически неразличимыми.
 Для приложения используется HistGradientBoosting, потому что она выдаёт вероятности классов напрямую.
 
@@ -39,48 +46,51 @@
 ```text
 protein-localization-project/
 │
-├── app/                                                                   # Streamlit-приложение
-│ ├── app.py
-│ └── assets/
-│ └── background.jpg
+├── app/                                 # Streamlit-приложение
+│   ├── app.py
+│   └── assets/
+│       └── background.jpg
 │
 ├── .streamlit/
-│ └── config.toml
+│   └── config.toml                      # Тема оформления
+│
+├── docs/
+│   └── app_screenshot.png               # Скриншот приложения для README
 │
 ├── data/
-│ ├── raw/                                                                  # Исходные данные (скачанные из UniProt)
-│ ├── interim/                                                              # Промежуточные результаты очистки
-│ └── processed/                                                            # Итоговые таблицы признаков для обучения
+│   ├── raw/                             # Исходные данные (скачанные из UniProt)
+│   ├── interim/                         # Промежуточные результаты очистки
+│   └── processed/                       # Итоговые таблицы признаков для обучения
 │
-├── notebooks/                                                              # Ноутбуки с порядком выполнения проекта 
-│ ├── 01_data_download_and_inspection.ipynb                                 # Загрузка и первичный осмотр
-│ ├── 02_label_preparation_and_cleaning.ipynb                               # Разметка локализаций, очистка
-│ ├── 03_eda.ipynb                                                          # Разведочный анализ данных
-│ ├── 04_feature_engineering.ipynb                                          # Расчёт признаков белков
-│ └── 05_modeling.ipynb                                                     # Обучение и сравнение моделей
+├── notebooks/                           # Ноутбуки, запускать по порядку
+│   ├── 01_data_download_and_inspection.ipynb    # Загрузка и первичный осмотр
+│   ├── 02_label_preparation_and_cleaning.ipynb  # Разметка локализаций, очистка
+│   ├── 03_eda.ipynb                             # Разведочный анализ данных
+│   ├── 04_feature_engineering.ipynb             # Расчёт признаков белков
+│   └── 05_modeling.ipynb                        # Обучение и сравнение моделей
 │
-├── models/                                                                 # Обученные финальные модели (.joblib)
-│ ├── best_test_model_hist_gb.joblib
-│ ├── best_train_model_SVC.joblib
-│ └── extra_trees_final_model.joblib
+├── models/                              # Обученные финальные модели (.joblib)
+│   ├── best_test_model_hist_gb.joblib
+│   ├── best_train_model_SVC.joblib
+│   └── extra_trees_final_model.joblib
 │
 ├── reports/
-│ ├── figures/                                                              # Графики и матрицы ошибок
-│ ├── tables/                                                               # Таблицы метрик
-│ ├── best_config_train.json                                                # Лучшая конфигурация по кросс-валидации
-│ └── best_config_test.json                                                 # Лучшая конфигурация по тесту
+│   ├── figures/                         # Графики и матрицы ошибок
+│   ├── tables/                          # Таблицы метрик
+│   ├── best_config_train.json           # Лучшая конфигурация по кросс-валидации
+│   └── best_config_test.json            # Лучшая конфигурация по тесту
 │
-├── src/                                                                    # Общий код для ноутбуков и приложения
-│ ├── amino_acid_features.py                                                # Частоты аминокислот, GRAVY
-│ ├── protein_feature.py                                                    # NLS, KDEL, TM, сигнальный пептид
-│ ├── basic_features.py                                                     # Cборка вектора признаков из последовательности
-│ ├── localization_labels.py                                                # Приведение меток локализации
-│ ├── preprocessing.py                                                      # Приведение типов данных
-│ └── modeling.py                                                           # Функция обучения модели и подсчёта метрик
+├── src/                                 # Общий код для ноутбуков и приложения
+│   ├── amino_acid_features.py           # Частоты аминокислот, GRAVY
+│   ├── protein_feature.py               # NLS, KDEL, TM, сигнальный пептид
+│   ├── basic_features.py                # Сборка вектора признаков из последовательности
+│   ├── localization_labels.py           # Приведение меток локализации
+│   ├── preprocessing.py                 # Приведение типов данных
+│   └── modeling.py                      # Функция обучения модели и подсчёта метрик
 │
 ├── .gitignore
 ├── README.md
-└── requirements.txt                                                        # Библиотеки проекта
+└── requirements.txt                     # Библиотеки проекта
 ```
 
 ---
@@ -93,12 +103,12 @@ protein-localization-project/
 
 | Колонка | Тип | Описание |
 |---|---|---|
-| `Entry` | строка | UniProt accession, уникален для каждой строки |
-| `Protein names` | строка | название белка по UniProt |
+| `Entry` | str | UniProt accession, уникален для каждой строки |
+| `Protein names` | str | название белка по UniProt |
 | `Length` | int | длина последовательности в аминокислотах |
-| `Sequence` | строка | аминокислотная последовательность (20 стандартных букв) |
-| `Subcellular location CC` | строка | аннотация локализации из UniProt (с кодами доказательств ECO) |
-| `label` | строка | целевая переменная, один из 6 классов |
+| `Sequence` | str | аминокислотная последовательность (20 стандартных букв) |
+| `Subcellular location CC` | str | аннотация локализации из UniProt (с кодами доказательств ECO) |
+| `label` | str | целевая переменная, один из 6 классов |
 
 Пропусков и дубликатов нет, значения `Entry` и `Sequence` уникальны.
 
@@ -137,6 +147,8 @@ protein-localization-project/
 Все признаки вычисляются только по последовательности. Шкала гидрофобности: Kyte-Doolittle (GRAVY).
 Гидрофобные аминокислоты: `AVILMFWYC`, полярные: `STNQ`, заряженные: `KRDE`, ароматические: `FWY`.
 
+### 4.1. Базовые блоки A–E (58 признаков)
+
 | Блок | Кол-во | Что описывает |
 |---|---|---|
 | A | 23 | длина, логарифм длины, общий GRAVY, доли 20 аминокислот |
@@ -144,12 +156,23 @@ protein-localization-project/
 | C | 12 | N-конец: 30 аминокислот (GRAVY, доли, K/R, D/E, C, P, R, K), гидрофобная доля первых 50, GRAVY и гидрофобная доля первых 100 |
 | D | 13 | то же для C-конца (последние 30, 50, 100 аминокислот) |
 | E | 3 | максимальный GRAVY скользящего окна 20, длиннейшая гидрофобная серия, доля гидрофобных окон |
-| Доп. | | NLS-подобные признаки, признаки ER-удержания (мотивы типа KDEL/HDEL), TM-подобные признаки (окно 19, порог 1.6), признаки сигнального пептида (первые 40, окно 9) |
 
-**Итоговый набор (блок Z): 70 признаков.** Точный список и порядок колонок хранятся в
-`reports/best_config.json` (ключ `features`). Порядок колонок при предсказании обязан совпадать с ним.
+### 4.2. Расширенные наборы F1, F2 и G
 
-Из блоков A-E в итоговый набор не вошли `freq_W`, `n30_P_frac`, `n30_C_frac` (отбор описан в ноутбуке 05, а также `n_hydrophobic_windows_20` и `n50_gravy` (исключены из-за сильной корреляции с другими признаками; вместо числа окон используется их доля `hydrophobic_window_frac`).
+Наборы строились последовательно, каждый следующий добавляет признаки к предыдущему.
+
+| Набор | Кол-во | Состав |
+|---|---|---|
+| A–E | 58 | базовые блоки A–E |
+| `block_F1` | 64 | A–E + NLS-подобные признаки (3) + признаки ER-удержания, мотивы типа KDEL/HDEL (3) |
+| `block_F2` | 61 | `block_F1` без `freq_W`, `n30_P_frac`, `n30_C_frac` |
+| `block_G` | 70 | `block_F2` + TM-подобные признаки (окно 19, порог 1.6; 5 признаков) + признаки сигнального пептида (первые 40, окно 9; 4 признака) |
+
+**Итоговый набор: `block_G`, 70 признаков.** Точный список и порядок колонок хранятся в
+`reports/best_config_test.json` и `reports/best_config_train.json` (ключ `features`). Порядок колонок при предсказании обязан совпадать с ним.
+В таблицах результатов ноутбука 05 этот набор подписан как `blockZ`.
+
+Из блоков A-E в итоговый набор не вошли `freq_W`, `n30_P_frac`, `n30_C_frac` (отбор описан в ноутбуке 05), а также `n_hydrophobic_windows_20` и `n50_gravy` (исключены из-за сильной корреляции с другими признаками; вместо числа окон используется их доля `hydrophobic_window_frac`).
 
 ---
 
@@ -157,9 +180,11 @@ protein-localization-project/
 
 | Шаг | Ноутбук | Вход | Выход |
 |---|---|---|---|
-| 1. EDA | `03_eda.ipynb` | `data/interim/proteins_labeled_candidates.tsv` | графики в `reports/figures`, промежуточные таблицы частот |
-| 2. Признаки | `04_feature_engineering.ipynb` | `data/processed/proteins_labeled_candidates.tsv` | `features.tsv`, `feature_blocks.json` |
-| 3. Моделирование | `05_modeling.ipynb` | `features.tsv` + последовательности | `total_features.csv`, `best_config.json`, таблицы, модели `.joblib` |
+| 1. Загрузка и первичный осмотр датасета | `01_data_download_and_inspection.ipynb` | `data/raw/uniprot_human_swissprot_raw.tsv` | Проверка корректности и валидности данных |
+| 2. Очистка датасета и парсинг меток локализаций | `02_label_preparation_and_cleaning.ipynb` | `data/raw/uniprot_human_swissprot_raw.tsv` | `features.tsv`, `feature_blocks.json` |
+| 3. EDA | `03_eda.ipynb` | `data/processed/proteins_labeled_candidates.tsv` | графики в `reports/figures`, промежуточные таблицы частот |
+| 3. Признаки | `04_feature_engineering.ipynb` | `data/processed/proteins_labeled_candidates.tsv` | `features.tsv`, `feature_blocks.json` |
+| 5. Моделирование | `05_modeling.ipynb` | `features.tsv` + последовательности | `total_features.csv`, `best_config_*.json`, таблицы, модели `.joblib` |
 
 ---
 
@@ -172,15 +197,21 @@ protein-localization-project/
 
 | Модель | Параметры |
 |---|---|
+| LogisticRegression | `StandardScaler` + `LogisticRegression(solver="saga", l1_ratio=1, C=0.1, class_weight="balanced", max_iter=5000, random_state=42)` |
+| RandomForest | `n_estimators=350, max_depth=11, class_weight="balanced", n_jobs=-1, random_state=42` |
 | SVC | `StandardScaler` + `SVC(kernel="rbf", C=3, gamma="scale", class_weight="balanced")` |
 | HistGradientBoosting | `learning_rate=0.05, max_iter=350, max_depth=11, min_samples_leaf=20, l2_regularization=1.0, class_weight="balanced", early_stopping=False, random_state=42` |
 | ExtraTrees | `n_estimators=500, min_samples_leaf=2, class_weight="balanced", random_state=42` |
 
+Дополнительно на наборах F1 и F2 проверялся вариант RandomForest с L1-отбором признаков
+(`StandardScaler` + `SelectFromModel(LogisticRegression, L1)` + RandomForest).
+
 - **Что дало прирост:** N- и C-концевые признаки и локальная гидрофобность (блоки C, D, E), затем
-  NLS, ER, TM-подобные признаки и признаки сигнального пептида. Лучшая CV до добавления блока Z
-  (RandomForest на блоках A-E): 0.708, с блоком Z (SVC): 0.739.
+  NLS и ER-признаки (набор F2, лучшая CV 0.717 у RandomForest с L1-отбором), затем TM-подобные признаки
+  и признаки сигнального пептида (набор G). Лучшая CV на блоках A-E (RandomForest): 0.708,
+  на наборе G (SVC): 0.739.
 - **Файлы результатов:** `reports/tables/` (сравнение моделей), `reports/figures/` (матрицы ошибок),
-  `reports/best_config_*.json` (лучшая по CV конфигурация).
+  `reports/best_config_*.json` (лучшая конфигурация).
 
 ---
 
@@ -189,24 +220,28 @@ protein-localization-project/
 **Запуск** из корня репозитория:
 
 ```bash
-pip install streamlit joblib pandas numpy scikit-learn
-streamlit run app.py
+pip install -r requirements.txt
+streamlit run app/app.py
 ```
 
-**Что нужно в проекте:** `models/best_test_model_hist_gb.joblib`, `reports/best_config.json`,
-`assets/background.jpg`, `src/basic_features.py` (и модули `src`, на которые он опирается).
+**Что нужно в проекте:** `models/best_test_model_hist_gb.joblib`, `reports/best_config_test.json`,
+`app/assets/background.jpg`, `.streamlit/config.toml`, `src/basic_features.py` (и модули `src`, на которые он опирается).
 
 **Как работает:**
 
 1. Пользователь вводит последовательность, пробелы и переносы строк убираются, буквы приводятся к верхнему регистру.
 2. Проверяются допустимые символы (20 стандартных аминокислот) и длина (не меньше 30).
-3. `build_features(seq, columns)` вычисляет те же признаки, что при обучении, и строит строку в порядке `features` из `best_config.json`.
+3. `build_features(seq, columns)` вычисляет те же признаки, что при обучении, и строит строку в порядке `features` из конфигурации.
 4. Модель выдаёт вероятности шести классов. Показывается класс с максимальной вероятностью и второй по вероятности вариант.
 
 **Важно:** проценты в приложении это уверенность модели, а не доказанная вероятность. Модель всегда выбирает один из шести классов,
 даже для случайной последовательности. Решение не заменяет эксперимент.
 
-![alt text](image.png)
+### 7.1. Внешний вид
+
+![Интерфейс приложения: поле ввода последовательности и результат предсказания](docs/app_screenshot.png)
+
+*Главная страница приложения: ввод последовательности белка, предсказанная локализация и второй по вероятности вариант.*
 
 ---
 
@@ -214,7 +249,7 @@ streamlit run app.py
 
 1. Создать окружение и установить зависимости: `pandas`, `numpy`, `scikit-learn`, `matplotlib`, `seaborn`, `joblib`, `streamlit`.
    **TODO:** зафиксировать версии (`pip freeze > requirements.txt`). Версия scikit-learn при загрузке `.joblib` должна совпадать с той, в которой модель сохранена.
-2. Запустить ноутбуки по порядку: `01_data_download_and_inspection.ipynb`, `02_label_preparation_and_cleaning.ipynb` ,`03_eda.ipynb`, `04_feature_engineering.ipynb`, `05_modeling.ipynb` (Restart & Run All).
+2. Запустить ноутбуки по порядку: `01_data_download_and_inspection.ipynb`, `02_label_preparation_and_cleaning.ipynb`, `03_eda.ipynb`, `04_feature_engineering.ipynb`, `05_modeling.ipynb` (Restart & Run All).
 3. Убедиться, что в `reports/best_config_*.json` лежит актуальный список признаков, а в `models/` актуальные модели.
 4. Запустить приложение.
 

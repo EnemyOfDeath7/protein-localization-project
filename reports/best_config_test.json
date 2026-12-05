@@ -1,5 +1,5 @@
 {
-    "feature_set": "block_Z",
+    "feature_set": "block_G",
     "model": "hist_gb",
     "features": [
         "length",

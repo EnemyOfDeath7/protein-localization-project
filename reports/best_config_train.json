@@ -1,5 +1,5 @@
 {
-    "feature_set": "block_Z",
+    "feature_set": "block_G",
     "model": "svc_rbf",
     "features": [
         "length",
